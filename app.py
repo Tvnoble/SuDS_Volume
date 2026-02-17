@@ -11,8 +11,6 @@ Branded for Create Streets.
 
 import streamlit as st
 import pandas as pd
-import base64
-from pathlib import Path
 
 from calculations import (
     REGIONAL_DEFAULTS,
@@ -34,182 +32,49 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# CS Branding — #C00000 red, Corbel font, white sidebar text
+# CS Branding — #C00000 red accents, Corbel font
 # ---------------------------------------------------------------------------
 CS_RED = "#C00000"
-
-# Load logo as base64 for embedding in CSS/HTML
-LOGO_PATH = Path(__file__).parent / "CS logo white.png"
-logo_b64 = ""
-if LOGO_PATH.exists():
-    logo_b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode()
 
 st.markdown(
     f"""
     <style>
-    /* ---------- Import Corbel-like web font (Nunito Sans is metrically close) ---------- */
+    /* ---------- Corbel font ---------- */
     @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap');
-
-    /* ---------- Global font ---------- */
     html, body, [class*="css"] {{
         font-family: 'Corbel', 'Nunito Sans', Calibri, sans-serif;
     }}
 
-    /* ==========================================================================
-       SIDEBAR — CS red background, white text
-       ==========================================================================
-       Strategy: set white on the sidebar container itself, then use targeted
-       selectors for widgets. NEVER use a blanket * selector — it bleeds
-       into dropdown popovers that are DOM-children of the sidebar.
-       ========================================================================== */
-    section[data-testid="stSidebar"] {{
-        background-color: {CS_RED};
-        color: #FFFFFF !important;
-    }}
+    /* ---------- Sidebar — CS red top banner, light background ---------- */
     section[data-testid="stSidebar"] > div {{
-        color: #FFFFFF !important;
+        background-color: #F5F5F5 !important;
     }}
-    /* Headings & body text */
+    .cs-sidebar-banner {{
+        background-color: {CS_RED};
+        color: white;
+        padding: 1.2rem 1rem 0.8rem 1rem;
+        margin: -1rem -1rem 1rem -1rem;
+        text-align: center;
+    }}
+    .cs-sidebar-banner h2 {{
+        color: white !important;
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }}
+    /* Sidebar section headers in CS red */
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] h4,
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] small {{
-        color: #FFFFFF !important;
+    section[data-testid="stSidebar"] h3 {{
+        color: {CS_RED} !important;
     }}
-    /* Widget labels */
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label,
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] span {{
-        color: #FFFFFF !important;
-    }}
-    /* Markdown & caption blocks */
-    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
-    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] strong,
-    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] em,
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] span,
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
-        color: #FFFFFF !important;
-    }}
-    /* Radio & checkbox labels */
-    section[data-testid="stSidebar"] .stRadio label,
-    section[data-testid="stSidebar"] .stRadio label p,
-    section[data-testid="stSidebar"] .stRadio label span,
-    section[data-testid="stSidebar"] .stCheckbox label,
-    section[data-testid="stSidebar"] .stCheckbox label span {{
-        color: #FFFFFF !important;
+    /* Sidebar dividers in CS red */
+    section[data-testid="stSidebar"] hr {{
+        border-color: {CS_RED} !important;
     }}
 
-    /* --- Text inputs / number inputs --- */
-    section[data-testid="stSidebar"] input,
-    section[data-testid="stSidebar"] textarea {{
-        background-color: rgba(0,0,0,0.20) !important;
-        color: #FFFFFF !important;
-        border-color: rgba(255,255,255,0.3) !important;
-    }}
-
-    /* --- Selectbox closed state --- */
-    section[data-testid="stSidebar"] [data-baseweb="select"] > div {{
-        background-color: rgba(0,0,0,0.20) !important;
-        border-color: rgba(255,255,255,0.3) !important;
-    }}
-    /* Selected value text — white */
-    section[data-testid="stSidebar"] [data-baseweb="select"] [data-testid="stMarkdownContainer"] p,
-    section[data-testid="stSidebar"] [data-baseweb="select"] span[class] {{
-        color: #FFFFFF !important;
-    }}
-    /* Arrow icon — white */
-    section[data-testid="stSidebar"] [data-baseweb="select"] svg {{
-        fill: #FFFFFF !important;
-    }}
-
-    /* --- Dropdown popover (OPEN state) — black text, white background ---
-       These popovers are appended to the DOM inside the sidebar section
-       but must render with normal colours. Use high-specificity selectors. */
-    section[data-testid="stSidebar"] [data-baseweb="popover"],
-    section[data-testid="stSidebar"] [data-baseweb="popover"] li,
-    section[data-testid="stSidebar"] [data-baseweb="popover"] ul,
-    section[data-testid="stSidebar"] [data-baseweb="popover"] div,
-    section[data-testid="stSidebar"] [data-baseweb="popover"] span,
-    section[data-testid="stSidebar"] [data-baseweb="popover"] p,
-    section[data-testid="stSidebar"] [role="listbox"],
-    section[data-testid="stSidebar"] [role="listbox"] li,
-    section[data-testid="stSidebar"] [role="listbox"] div,
-    section[data-testid="stSidebar"] [role="listbox"] span,
-    section[data-testid="stSidebar"] [role="listbox"] p,
-    section[data-testid="stSidebar"] [role="option"],
-    section[data-testid="stSidebar"] [role="option"] span,
-    section[data-testid="stSidebar"] [role="option"] p,
-    section[data-testid="stSidebar"] [role="option"] div {{
-        color: #000000 !important;
-        background-color: #FFFFFF !important;
-    }}
-    section[data-testid="stSidebar"] [data-baseweb="popover"] svg,
-    section[data-testid="stSidebar"] [role="listbox"] svg,
-    section[data-testid="stSidebar"] [role="option"] svg {{
-        fill: #000000 !important;
-    }}
-    /* Hover state on dropdown options */
-    section[data-testid="stSidebar"] [role="option"]:hover,
-    section[data-testid="stSidebar"] [role="option"]:hover span,
-    section[data-testid="stSidebar"] [role="option"]:hover p,
-    section[data-testid="stSidebar"] [role="option"]:hover div,
-    section[data-testid="stSidebar"] [role="option"][aria-selected="true"],
-    section[data-testid="stSidebar"] [role="option"][aria-selected="true"] span {{
-        background-color: #F0F0F0 !important;
-        color: #000000 !important;
-    }}
-    /* Also catch popovers rendered at body level (outside sidebar DOM) */
-    body > [data-baseweb="popover"],
-    body > [data-baseweb="popover"] *,
-    [data-baseweb="layer"] [data-baseweb="popover"],
-    [data-baseweb="layer"] [data-baseweb="popover"] * {{
-        color: #000000 !important;
-    }}
-    body > [data-baseweb="popover"] svg,
-    [data-baseweb="layer"] [data-baseweb="popover"] svg {{
-        fill: #000000 !important;
-    }}
-
-    /* --- Slider labels --- */
-    section[data-testid="stSidebar"] .stSlider [data-testid="stThumbValue"],
-    section[data-testid="stSidebar"] .stSlider [data-testid="stTickBarMin"],
-    section[data-testid="stSidebar"] .stSlider [data-testid="stTickBarMax"] {{
-        color: #FFFFFF !important;
-    }}
-    /* --- Info / warning boxes --- */
-    section[data-testid="stSidebar"] [data-testid="stAlert"] {{
-        background-color: rgba(255,255,255,0.15) !important;
-        border-color: rgba(255,255,255,0.3) !important;
-    }}
-    section[data-testid="stSidebar"] .stAlert {{
-        background-color: rgba(255,255,255,0.15) !important;
-    }}
-    /* --- Number input +/- buttons --- */
-    section[data-testid="stSidebar"] [data-testid="stNumberInput"] button {{
-        color: #FFFFFF !important;
-        border-color: rgba(255,255,255,0.3) !important;
-    }}
-    section[data-testid="stSidebar"] [data-testid="stNumberInput"] button svg {{
-        fill: #FFFFFF !important;
-        stroke: #FFFFFF !important;
-    }}
-    /* --- Checkbox tick --- */
-    section[data-testid="stSidebar"] .stCheckbox svg {{
-        fill: #FFFFFF !important;
-        stroke: #FFFFFF !important;
-    }}
-    /* --- Help tooltip icon --- */
-    section[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {{
-        fill: rgba(255,255,255,0.6) !important;
-    }}
-
-    /* ==========================================================================
-       MAIN PANEL
-       ========================================================================== */
+    /* ---------- Main panel headings ---------- */
     .main h1, .main h2, .main h3 {{
         color: {CS_RED} !important;
     }}
@@ -217,27 +82,25 @@ st.markdown(
         color: {CS_RED} !important;
     }}
 
-    /* ---------- Logo in sidebar ---------- */
-    section[data-testid="stSidebar"]::before {{
-        content: "";
-        display: block;
-        background-image: url("data:image/png;base64,{logo_b64}");
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        height: 100px;
-        margin: 1rem 1.5rem 0.5rem 1.5rem;
-    }}
-
     /* ---------- Download buttons ---------- */
     .stDownloadButton > button {{
         background-color: {CS_RED} !important;
-        color: #FFFFFF !important;
+        color: white !important;
         border: none !important;
     }}
     .stDownloadButton > button:hover {{
-        background-color: #000000 !important;
-        color: #FFFFFF !important;
+        background-color: black !important;
+        color: white !important;
+    }}
+
+    /* ---------- Disclaimer box ---------- */
+    .disclaimer-box {{
+        background-color: #FFF3F3;
+        border-left: 4px solid {CS_RED};
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: black;
     }}
     </style>
     """,
@@ -249,11 +112,22 @@ st.markdown(
     "Preliminary attenuation storage sizing based on **EA Report SC030219** "
     "*(Rainfall Runoff Management for Developments, 2013)*."
 )
+st.markdown(
+    '<div class="disclaimer-box">'
+    "<strong>Disclaimer:</strong> This is an experimental tool only, it must not be "
+    "used for design, planning or other professional purposes. The author of this "
+    "tool accepts no liability for improper use."
+    "</div>",
+    unsafe_allow_html=True,
+)
 
 # ---------------------------------------------------------------------------
 # Sidebar — Inputs
 # ---------------------------------------------------------------------------
-st.sidebar.header("Input Parameters")
+st.sidebar.markdown(
+    '<div class="cs-sidebar-banner"><h2>Input Parameters</h2></div>',
+    unsafe_allow_html=True,
+)
 
 # --- 1. Rainfall parameters ---
 st.sidebar.subheader("1. Rainfall Parameters")
@@ -311,6 +185,19 @@ greenfield_rate = st.sidebar.number_input(
     value=3.0,
     step=0.5,
     help="Greenfield or agreed allowable discharge rate. Typically 1-5 l/s/ha.",
+)
+runoff_coefficient = st.sidebar.number_input(
+    "Runoff coefficient (Cv)",
+    min_value=0.50,
+    max_value=1.00,
+    value=0.95,
+    step=0.05,
+    format="%.2f",
+    help=(
+        "Volumetric runoff coefficient. Proportion of rainfall that becomes "
+        "runoff from impermeable surfaces. Default 0.95 (5% losses to "
+        "wetting, depression storage, etc.)."
+    ),
 )
 
 # --- 3. Design options ---
@@ -437,6 +324,7 @@ storage = calculate_storage_volume(
     greenfield_rate_lsha=greenfield_rate,
     rainfall_depths_df=rainfall_df,
     interception_storage_mm=interception_depth_mm,
+    runoff_coefficient=runoff_coefficient,
 )
 
 # Compute distribution volumes
@@ -573,6 +461,7 @@ summary_text = generate_summary_text(
     climate_change_pct=climate_change_pct,
     storage_results=storage,
     urban_creep_pct=urban_creep_pct,
+    runoff_coefficient=runoff_coefficient,
     interception_applied=apply_interception,
     interception_depth_mm=interception_depth_mm,
     dist_on_plot=dist_on_plot,
