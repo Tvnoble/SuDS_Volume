@@ -207,12 +207,13 @@ def calculate_storage_volume(
     greenfield_rate_lsha: float,
     rainfall_depths_df: pd.DataFrame,
     interception_storage_mm: float = 0.0,
+    runoff_coefficient: float = 0.95,
 ) -> dict:
     """
     Calculate attenuation storage volume using the simple reservoir routing method.
 
     For each storm duration D and each return period, the method computes:
-      - Inflow volume  = impermeable_area (m²) × (rainfall_depth - interception) (m)
+      - Inflow volume  = Cv × impermeable_area (m²) × (rainfall_depth - interception) (m)
       - Outflow volume = greenfield_rate (m³/s) × duration (s)
       - Required storage = inflow − outflow  (where positive)
 
@@ -235,6 +236,9 @@ def calculate_storage_volume(
     interception_storage_mm : float, optional
         Interception storage depth (mm) deducted from each rainfall depth
         before computing inflow. Default 0.0 (no interception).
+    runoff_coefficient : float, optional
+        Volumetric runoff coefficient Cv (0-1). Proportion of rainfall that
+        becomes runoff. Default 0.95.
 
     Returns
     -------
@@ -272,8 +276,8 @@ def calculate_storage_volume(
             depth_m = net_depth_mm / 1000.0
             dur_s = dur_min * 60.0
 
-            # Inflow volume: net rainfall falling on impermeable area
-            inflow_m3 = impermeable_area_m2 * depth_m
+            # Inflow volume: net rainfall falling on impermeable area × Cv
+            inflow_m3 = runoff_coefficient * impermeable_area_m2 * depth_m
 
             # Outflow volume: greenfield discharge over storm duration
             outflow_m3 = greenfield_rate_m3s * dur_s
@@ -353,6 +357,7 @@ def generate_summary_text(
     climate_change_pct: float,
     storage_results: dict,
     urban_creep_pct: float = 10.0,
+    runoff_coefficient: float = 0.95,
     interception_applied: bool = False,
     interception_depth_mm: float = 5.0,
     dist_on_plot: float = 5.0,
@@ -383,6 +388,8 @@ def generate_summary_text(
         Output from calculate_storage_volume().
     urban_creep_pct : float
         Urban creep factor applied (%).
+    runoff_coefficient : float
+        Volumetric runoff coefficient Cv.
     interception_applied : bool
         Whether interception storage was deducted.
     interception_depth_mm : float
@@ -418,6 +425,7 @@ def generate_summary_text(
         f"  Site area:              {site_area_ha} ha",
         f"  Impermeable area:       {impermeability_pct}% (incl. urban creep)",
         f"  Urban creep allowance:  +{urban_creep_pct}%",
+        f"  Runoff coefficient:     {runoff_coefficient}",
         f"  Allowable discharge:    {greenfield_rate_lsha} l/s/ha",
         f"  Interception storage:   {'Yes (' + str(interception_depth_mm) + ' mm)' if interception_applied else 'Not applied'}",
         "",
