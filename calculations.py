@@ -397,13 +397,13 @@ def generate_summary_text(
     dist_on_plot : float
         On-plot storage allocation (%).
     dist_streets : float
-        Street-level storage allocation (%).
+        Street based storage allocation (%).
     dist_regional : float
         Regional / site storage allocation (%).
     vol_on_plot : float
         On-plot storage volume (m³).
     vol_streets : float
-        Street-level storage volume (m³).
+        Street based storage volume (m³).
     vol_regional : float
         Regional / site storage volume (m³).
 
@@ -441,8 +441,8 @@ def generate_summary_text(
         "",
         "Storage Distribution:",
         f"  On-plot:                {vol_on_plot} m\u00b3 ({dist_on_plot}%)",
-        f"  Street-level:           {vol_streets} m\u00b3 ({dist_streets}%)",
-        f"  Regional / site:        {vol_regional} m\u00b3 ({dist_regional}%)",
+        f"  Street based:           {vol_streets} m\u00b3 ({dist_streets}%)",
+        f"  Main:                   {vol_regional} m\u00b3 ({dist_regional}%)",
         "",
         "Note: This is a preliminary estimate for feasibility purposes.",
         "Detailed design requires FEH Web Service site-specific data.",

@@ -297,7 +297,7 @@ if not selected_rps:
 st.sidebar.subheader("4. Storage Distribution")
 st.sidebar.markdown(
     "Specify how total attenuation storage is split between on-plot, "
-    "street based, and regional (site-wide) storage."
+    "street based, and main (site-wide) storage."
 )
 
 dist_on_plot = st.sidebar.number_input(
@@ -319,7 +319,7 @@ dist_streets = st.sidebar.number_input(
     help="Storage within streetscape (e.g. swales, tree pits, permeable paving, bioretention).",
 )
 
-# Regional / site storage is the remainder
+# Main site storage is the remainder
 dist_regional = 100 - dist_on_plot - dist_streets
 
 if dist_regional < 0:
@@ -330,7 +330,7 @@ if dist_regional < 0:
     dist_regional = 0
 else:
     st.sidebar.caption(
-        f"Regional / site storage: **{dist_regional}%** (remainder)"
+        f"Main site storage: **{dist_regional}%** (remainder)"
     )
 
 # ---------------------------------------------------------------------------
@@ -415,7 +415,7 @@ else:
         })
     if dist_regional > 0:
         dist_rows.append({
-            "Component": "Regional / site storage",
+            "Component": "Main site storage",
             "Allocation (%)": dist_regional,
             "Volume (m\u00b3)": vol_regional,
         })
@@ -426,10 +426,10 @@ else:
         f"({storage['worst_case']} return period)."
     )
 
-# --- 3. Regional storage dimensions ---
-st.header("3. Regional Storage Dimensions")
+# --- 3. Main storage dimensions ---
+st.header("3. Main Storage Dimensions")
 st.markdown(
-    f"Indicative pond/tank footprint for the **regional / site storage** component: "
+    f"Indicative pond/tank footprint for the **main site storage** component: "
     f"**{vol_regional} m\u00b3** ({dist_regional}% of {total_vol} m\u00b3)."
 )
 
@@ -447,7 +447,7 @@ if vol_regional > 0:
         },
     )
 else:
-    st.info("No regional storage allocated. Adjust distribution in the sidebar.")
+    st.info("No main storage allocated. Adjust distribution in the sidebar.")
 
 # --- 4. Design rainfall depths (collapsed by default) ---
 with st.expander("4. Design Rainfall Depths"):
@@ -588,7 +588,7 @@ with st.expander("6. National SuDS Standards Compliance Check"):
     if dist_on_plot > 0 or dist_streets > 0:
         st.success(
             "Storage is distributed across multiple tiers (on-plot / streets / "
-            "regional), consistent with Standard 3 preference for multi-point "
+            "main), consistent with Standard 3 preference for multi-point "
             "attenuation."
         )
     else:
@@ -641,7 +641,7 @@ Total attenuation volume is distributed across three tiers:
   soakaways, water butts, green roofs.
 - **Street based** (default 25%): storage within the streetscape — swales,
   tree pits, permeable paving, bioretention areas.
-- **Regional / site** (remainder): centralised storage — attenuation ponds,
+- **Main site** (remainder): centralised storage — attenuation ponds,
   tanks, basins, wetlands. Dimensions are provided for this component.
 
 **Storage Calculation**
