@@ -45,23 +45,9 @@ st.markdown(
         font-family: 'Corbel', 'Nunito Sans', Calibri, sans-serif;
     }}
 
-    /* ---------- Sidebar — CS red top banner, light background ---------- */
+    /* ---------- Sidebar ---------- */
     section[data-testid="stSidebar"] > div {{
         background-color: #F5F5F5 !important;
-    }}
-    .cs-sidebar-banner {{
-        background-color: {CS_RED};
-        color: white;
-        padding: 1.2rem 1rem 0.8rem 1rem;
-        margin: -1rem -1rem 1rem -1rem;
-        text-align: center;
-    }}
-    .cs-sidebar-banner h2 {{
-        color: white !important;
-        margin: 0;
-        font-size: 1.3rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
     }}
     /* Sidebar section headers in CS red */
     section[data-testid="stSidebar"] h1,
@@ -69,7 +55,7 @@ st.markdown(
     section[data-testid="stSidebar"] h3 {{
         color: {CS_RED} !important;
     }}
-    /* Sidebar dividers in CS red */
+/* Sidebar dividers in CS red */
     section[data-testid="stSidebar"] hr {{
         border-color: {CS_RED} !important;
     }}
@@ -110,7 +96,7 @@ st.markdown(
 st.title("SuDS Storage Estimation Tool")
 st.markdown(
     "Preliminary attenuation storage sizing based on **EA Report SC030219** "
-    "*(Rainfall Runoff Management for Developments, 2013)*."
+    "and the **National Standards for Sustainable Drainage Systems (2025)**."
 )
 st.markdown(
     '<div class="disclaimer-box">'
@@ -124,10 +110,7 @@ st.markdown(
 # ---------------------------------------------------------------------------
 # Sidebar — Inputs
 # ---------------------------------------------------------------------------
-st.sidebar.markdown(
-    '<div class="cs-sidebar-banner"><h2>Input Parameters</h2></div>',
-    unsafe_allow_html=True,
-)
+st.sidebar.header("Input Parameters")
 
 # --- 1. Rainfall parameters ---
 st.sidebar.subheader("1. Rainfall Parameters")
@@ -178,13 +161,30 @@ impermeability_pct_input = st.sidebar.slider(
     step=5,
     help="Percentage of the site that is impermeable (before urban creep adjustment).",
 )
+with st.sidebar.expander("Typical % impermeable by development type"):
+    st.markdown(
+        "| Development Type | Typical % |\n"
+        "|---|---|\n"
+        "| High-density residential (flats) | 75 – 90 |\n"
+        "| Medium-density residential | 55 – 75 |\n"
+        "| Low-density residential (detached) | 35 – 55 |\n"
+        "| Commercial / retail | 80 – 95 |\n"
+        "| Industrial / warehouse | 85 – 95 |\n"
+        "| Mixed-use | 60 – 80 |\n"
+        "| Schools / hospitals | 50 – 70 |\n"
+        "\n*Values are pre-urban-creep. Based on CIRIA C753 and standard UK practice.*"
+    )
 greenfield_rate = st.sidebar.number_input(
     "Allowable discharge rate (l/s/ha)",
     min_value=1.0,
     max_value=10.0,
     value=3.0,
     step=0.5,
-    help="Greenfield or agreed allowable discharge rate. Typically 1-5 l/s/ha.",
+    help=(
+        "National SuDS Standard 3 limits peak discharge to the 50% AEP "
+        "greenfield rate or 3 l/s/ha, whichever is greater. Previously "
+        "developed sites may allow up to 5x greenfield rate with justification."
+    ),
 )
 runoff_coefficient = st.sidebar.number_input(
     "Runoff coefficient (Cv)",
@@ -194,11 +194,26 @@ runoff_coefficient = st.sidebar.number_input(
     step=0.05,
     format="%.2f",
     help=(
-        "Volumetric runoff coefficient. Proportion of rainfall that becomes "
-        "runoff from impermeable surfaces. Default 0.95 (5% losses to "
-        "wetting, depression storage, etc.)."
+        "Volumetric runoff coefficient applied to impermeable area. "
+        "Modern UK guidance (HR Wallingford) recommends Cv = 1.0 for "
+        "impermeable surfaces. Default 0.95 allows for minor losses."
     ),
 )
+with st.sidebar.expander("Typical Cv by surface type"):
+    st.markdown(
+        "| Surface Type | Cv |\n"
+        "|---|---|\n"
+        "| Roofs (pitched / flat) | 1.00 |\n"
+        "| Roads / tarmac / concrete | 1.00 |\n"
+        "| Car parks (sealed) | 1.00 |\n"
+        "| Block paving (sealed joints) | 0.90 |\n"
+        "| Permeable paving (with sub-base) | 0.30 – 0.60 |\n"
+        "| Gravel / compacted aggregate | 0.60 |\n"
+        "| Gardens / soft landscaping | 0.10 – 0.30 |\n"
+        "| Parks / grass | 0.05 – 0.20 |\n"
+        "\n*Per CIRIA C753, HR Wallingford, and standard UK practice. "
+        "Use Cv = 1.0 for wholly impermeable catchments.*"
+    )
 
 # --- 3. Design options ---
 st.sidebar.subheader("3. Design Options")
@@ -206,9 +221,14 @@ climate_change_pct = st.sidebar.number_input(
     "Climate change allowance (%)",
     min_value=0,
     max_value=100,
-    value=30,
+    value=40,
     step=5,
-    help="Default +30% per EA guidance. Upper-end allowance is +40%.",
+    help=(
+        "National SuDS Standard 3 requires the Upper End climate change "
+        "allowance for the 1% AEP event. Current EA guidance: Central +30%, "
+        "Upper End +40% (varies by region and epoch). Default +40% reflects "
+        "the Upper End requirement."
+    ),
 )
 climate_change_factor = 1.0 + climate_change_pct / 100.0
 
@@ -235,11 +255,11 @@ if urban_creep_pct > 0:
 
 apply_interception = st.sidebar.checkbox(
     "Account for interception storage",
-    value=False,
+    value=True,
     help=(
-        "Deduct an interception storage depth from rainfall before calculating "
-        "inflow. Represents initial losses to green roofs, permeable paving, "
-        "rain gardens, etc. Typically 5 mm per CIRIA SuDS Manual."
+        "National SuDS Standard 2 requires the first 5 mm of rainfall to be "
+        "managed through interception (green roofs, permeable paving, rain "
+        "gardens, etc.). Enabled by default for compliance."
     ),
 )
 interception_depth_mm = 0.0
@@ -254,11 +274,16 @@ if apply_interception:
     )
 
 st.sidebar.markdown("**Return periods to analyse:**")
+# Standard 3 requires 3.3% AEP (~30yr) and 1% AEP (100yr) as minimum
+REQUIRED_RPS = {30, 100}
 rp_selections = {}
 default_on = {1, 2, 5, 10, 30, 100}
 for rp in RETURN_PERIODS:
+    label = f"{rp}-year"
+    if rp in REQUIRED_RPS:
+        label += " (Std 3)"
     rp_selections[rp] = st.sidebar.checkbox(
-        f"{rp}-year",
+        label,
         value=(rp in default_on),
         key=f"rp_{rp}",
     )
@@ -272,7 +297,7 @@ if not selected_rps:
 st.sidebar.subheader("4. Storage Distribution")
 st.sidebar.markdown(
     "Specify how total attenuation storage is split between on-plot, "
-    "street-level, and regional (site-wide) storage."
+    "street based, and regional (site-wide) storage."
 )
 
 dist_on_plot = st.sidebar.number_input(
@@ -285,7 +310,7 @@ dist_on_plot = st.sidebar.number_input(
     help="Storage within individual plots (e.g. rain gardens, soakaways, water butts).",
 )
 dist_streets = st.sidebar.number_input(
-    "Street-level storage (%)",
+    "Street based storage (%)",
     min_value=0,
     max_value=100,
     value=25,
@@ -371,7 +396,7 @@ st.header("2. Storage Distribution")
 
 if dist_on_plot + dist_streets > 100:
     st.warning(
-        f"On-plot + street-level allocation = {dist_on_plot + dist_streets}% "
+        f"On-plot + street based allocation = {dist_on_plot + dist_streets}% "
         "(exceeds 100%). Adjust percentages in the sidebar."
     )
 else:
@@ -384,7 +409,7 @@ else:
         })
     if dist_streets > 0:
         dist_rows.append({
-            "Component": "Street-level storage",
+            "Component": "Street based storage",
             "Allocation (%)": dist_streets,
             "Volume (m\u00b3)": vol_streets,
         })
@@ -480,6 +505,105 @@ st.download_button(
     mime="text/plain",
 )
 
+# --- 6. National SuDS Standards compliance ---
+with st.expander("6. National SuDS Standards Compliance Check"):
+    st.markdown("##### Standard 2 — Interception (5 mm everyday rainfall)")
+    if apply_interception and interception_depth_mm >= 5.0:
+        st.success(
+            "Interception storage of **{:.1f} mm** is applied. Standard 2 requires "
+            "the first 5 mm of rainfall to be managed. Detailed compliance "
+            "depends on SuDS feature selection (e.g. permeable paving can serve "
+            "up to 5x its area; swales up to 5x base area, or 25x if "
+            "infiltration > 1x10\u207b\u2076 m/s).".format(interception_depth_mm)
+        )
+    else:
+        st.warning(
+            "Standard 2 requires the first **5 mm** of rainfall to be intercepted "
+            "(no runoff). Enable interception storage (5 mm minimum) to demonstrate "
+            "compliance. Seasonal targets: 80% summer / 50% winter interception."
+        )
+
+    st.markdown("##### Standard 3 — Extreme Rainfall and Flooding")
+
+    # Discharge rate check
+    if greenfield_rate <= 3.0:
+        st.info(
+            f"Allowable discharge rate: **{greenfield_rate} l/s/ha**. "
+            "Standard 3 requires peak rate \u2264 50% AEP greenfield rate or "
+            "3 l/s/ha (whichever is greater)."
+        )
+    else:
+        st.info(
+            f"Allowable discharge rate: **{greenfield_rate} l/s/ha**. "
+            "Standard 3 allows up to 5x greenfield rate for previously "
+            "developed sites with justification."
+        )
+
+    # Return period check
+    missing_rps = []
+    if 30 not in selected_rps:
+        missing_rps.append("30-year (3.3% AEP)")
+    if 100 not in selected_rps:
+        missing_rps.append("100-year (1% AEP)")
+    if missing_rps:
+        st.warning(
+            "Standard 3 requires analysis of: **" + "** and **".join(missing_rps)
+            + "**. Add these return periods in the sidebar."
+        )
+    else:
+        st.success("Required return periods (30-year and 100-year) are included.")
+
+    # Climate change check
+    if climate_change_pct >= 40:
+        st.success(
+            f"Climate change allowance: **+{climate_change_pct}%**. "
+            "Meets the Upper End allowance requirement of Standard 3."
+        )
+    elif climate_change_pct >= 30:
+        st.warning(
+            f"Climate change allowance: **+{climate_change_pct}%** (Central estimate). "
+            "Standard 3 requires the **Upper End** allowance (+40% or higher "
+            "depending on region and epoch). Consider increasing."
+        )
+    else:
+        st.error(
+            f"Climate change allowance: **+{climate_change_pct}%**. "
+            "This is below the Central estimate (+30%). Standard 3 requires "
+            "the Upper End allowance."
+        )
+
+    # Urban creep check
+    if urban_creep_pct >= 10:
+        st.success(
+            f"Urban creep: **+{urban_creep_pct}%**. Meets Standard 3 requirement "
+            "(10% unless no private permeable spaces)."
+        )
+    else:
+        st.warning(
+            f"Urban creep: **+{urban_creep_pct}%**. Standard 3 requires +10% "
+            "for all developments with external private permeable spaces."
+        )
+
+    # Multi-point attenuation note
+    if dist_on_plot > 0 or dist_streets > 0:
+        st.success(
+            "Storage is distributed across multiple tiers (on-plot / streets / "
+            "regional), consistent with Standard 3 preference for multi-point "
+            "attenuation."
+        )
+    else:
+        st.info(
+            "Standard 3 recommends multi-point attenuation rather than a single "
+            "feature. Consider distributing storage across on-plot and "
+            "street based components."
+        )
+
+    st.caption(
+        "Reference: [National Standards for Sustainable Drainage Systems (SuDS)]"
+        "(https://www.gov.uk/government/publications/national-standards-for-"
+        "sustainable-drainage-systems)"
+    )
+
 # --- Methodology notes ---
 with st.expander("Methodology Notes"):
     st.markdown("""
@@ -501,12 +625,13 @@ lifetime of a development (e.g. patios, extensions, paving over front gardens).
 The default +10% is per EA/Defra guidance. The creep factor is added to the
 base impermeable percentage before calculating inflow volumes.
 
-**Interception Storage**
+**Interception Storage (National SuDS Standard 2)**
 
-When enabled, an interception depth (typically 5 mm) is deducted from each
-design rainfall depth before computing inflow. This represents initial losses
-to SuDS source-control features such as green roofs, rain gardens, and
-permeable paving that capture and retain a small depth of rainfall.
+National Standard 2 requires the first 5 mm of rainfall to be managed through
+interception for the majority of events (80% summer / 50% winter). When enabled,
+this depth is deducted from design rainfall before computing inflow. Compliance
+pathways include rainwater harvesting, full infiltration, or SuDS interception
+features (green roofs, permeable paving, swales, rain gardens, bioretention).
 
 **Storage Distribution**
 
@@ -514,7 +639,7 @@ Total attenuation volume is distributed across three tiers:
 
 - **On-plot** (default 5%): storage within individual plots — rain gardens,
   soakaways, water butts, green roofs.
-- **Street-level** (default 25%): storage within the streetscape — swales,
+- **Street based** (default 25%): storage within the streetscape — swales,
   tree pits, permeable paving, bioretention areas.
 - **Regional / site** (remainder): centralised storage — attenuation ponds,
   tanks, basins, wetlands. Dimensions are provided for this component.
@@ -532,6 +657,16 @@ routing approach:
 This method assumes a rectangular hyetograph (uniform rainfall intensity)
 and constant outflow rate, which is conservative for preliminary sizing.
 
+**National SuDS Standard 3 — Key Requirements**
+
+- Peak discharge rate \u2264 50% AEP greenfield rate or 3 l/s/ha (whichever greater)
+- Design for 1% AEP (100-year) event with Upper End climate change allowance
+- 3.3% AEP (30-year) event: no flooding except designated water-holding areas
+- 1% AEP event: no flooding to buildings, utilities, or escape routes
+- +10% urban creep on impermeable area (unless no private permeable spaces)
+- Infiltration features must half-empty within 24 hours for 3.3% AEP event
+- Multi-point attenuation preferred over single storage features
+
 **Limitations**
 
 - Regional M5-60 values are approximate. Use FEH Web Service for detailed design.
@@ -540,16 +675,20 @@ and constant outflow rate, which is conservative for preliminary sizing.
 - Antecedent conditions, soil type, and local topography are not modelled.
 - Storage volumes are for attenuation only; water quality treatment volumes
   may be additional.
+- This tool does not perform full Standard 2 interception compliance assessment
+  (feature-ratio calculations require detailed SuDS layout design).
 """)
 
 # --- Disclaimer and citation ---
 st.divider()
 st.caption(
     "**Disclaimer:** For preliminary feasibility only. "
-    "Detailed design requires FEH Web Service site-specific data. "
-    "Based on EA Report SC030219 (2013)."
+    "Detailed design requires FEH Web Service site-specific data."
 )
 st.caption(
-    "**Citation:** Environment Agency (2013). *Rainfall runoff management for "
-    "developments.* Report SC030219."
+    "**References:**\n"
+    "- Environment Agency (2013). *Rainfall runoff management for "
+    "developments.* Report SC030219.\n"
+    "- DEFRA (2025). *National Standards for Sustainable Drainage Systems (SuDS).*\n"
+    "- CIRIA (2015). *The SuDS Manual.* C753."
 )
